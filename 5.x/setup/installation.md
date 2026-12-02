@@ -77,7 +77,7 @@ composer config minimum-stability dev
 ```json
 "october/rain": "dev-develop as 5.x-dev",
 "october/all": "dev-develop as 5.x-dev",
-"laravel/framework": "^12.0"
+"laravel/framework": "^13.0"
 ```
 
 **4. Update the dependencies.** This command downloads the v5 alpha packages.
