@@ -1,9 +1,14 @@
 ---
 previousPath: setup/installation.md
-subtitle: Install October CMS with Composer or the wizard and sign in to the backend panel for the first time.
+subtitle: Install the October CMS v5 alpha release by upgrading a v4 project with Composer.
 ---
 # Installation
 
+::: warning
+October CMS v5 is an alpha release for testing only. The stable release will follow the release of Laravel 14, and until then October CMS v4 remains the current version. To try v5, install October CMS v4 and then upgrade it to the development branch. Do not use the alpha release in production.
+:::
+
+<!--
 October CMS is a PHP application that you install with Composer. Follow the steps on this page to go from an empty directory to a running website with a backend panel.
 
 ```bash
@@ -19,7 +24,7 @@ php artisan october:migrate
 
 Check that your system meets these requirements before you begin.
 
-* PHP version 8.2.0 or higher
+* PHP version 8.4.0 or higher
 * Composer 2.0 or higher
 * PDO PHP Extension
 * cURL PHP Extension
@@ -31,7 +36,7 @@ Check that your system meets these requirements before you begin.
 
 Supported database servers:
 
-* MySQL 5.7 or MariaDB 10.2. For older versions of MySQL or MariaDB, you may need to [configure the index lengths](./database.md#oc-index-lengths-using-mysql-mariadb) to support the utf8mb4 character set.
+* MySQL 5.7 or MariaDB 10.2
 * PostgreSQL 9.6
 * SQLite 3.8.8
 
@@ -43,7 +48,57 @@ Supported web servers:
 * Microsoft IIS
 
 You also need a [License Key](https://octobercms.com/help/site/projects#project-id) to complete the installation.
+-->
 
+## Installing the Alpha Release
+
+::: aside
+Configure a virtual host on your web server that points to the installation directory. For local development you can use DDEV, Laravel Sail, Laragon, [Valet](https://laravel.com/docs/valet) or the built-in Laravel development server.
+:::
+
+The alpha release is installed by upgrading a new October CMS v4 project to the development branch with [Composer](http://getcomposer.org/).
+
+**1. Install October CMS v4.** Create the project and run the installer. The installer asks for your language, application URL, backend URL, database connection, whether to install the demo theme, and your license key.
+
+```bash
+composer create-project october/october myoctober
+cd myoctober
+php artisan october:install
+```
+
+**2. Allow development packages.** Change the minimum stability setting to `dev` so Composer can install the development branch.
+
+```bash
+composer config minimum-stability dev
+```
+
+**3. Update the composer.json file.** Change these entries in the `require` section.
+
+```json
+"october/rain": "dev-develop as 5.x-dev",
+"october/all": "dev-develop as 5.x-dev",
+"laravel/framework": "^12.0"
+```
+
+**4. Update the dependencies.** This command downloads the v5 alpha packages.
+
+```bash
+composer update
+```
+
+**5. Migrate the database.**
+
+```bash
+php artisan october:migrate
+```
+
+**6. Open the backend panel.** Visit the backend URL in your browser (`/admin` by default) and create the administrator account. If you don't have a web server set up, start the built-in one with this command.
+
+```bash
+php artisan serve
+```
+
+<!--
 ## Installing with Composer
 
 ::: aside
@@ -115,7 +170,6 @@ These articles explain how to resolve the most common issues during or after ins
 
 - [Installation freezes after entering the license key](https://octobercms.com/support/article/installation-freezes-after-entering-the-license-key)
 - [cURL error 60: unable to get local issuer certificate](https://octobercms.com/support/article/curl-error-60-unable-to-get-local-issuer-certificate)
-- [Specified key was too long; max key length is 767 bytes](https://octobercms.com/support/article/specified-key-was-too-long-max-key-length-767-bytes)
 - [Blank screen when opening the application](https://octobercms.com/support/article/blank-screen-when-opening-the-application)
 - [Invalid security token error when logging in](https://octobercms.com/support/article/invalid-security-token-error-when-logging-in)
 - [Backend panel displays "Page not found" (404)](https://octobercms.com/support/article/backend-panel-displays-page-not-found-404)
@@ -131,3 +185,4 @@ More solutions are listed under [Known Errors](https://octobercms.com/support/ar
 * [Production Configuration](./configuration.md#production-configuration)
 * [Web Server Configuration](./web-server.md)
 :::
+-->
