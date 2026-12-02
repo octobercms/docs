@@ -402,7 +402,7 @@ function resolveItem(item, pages, base, groupDepth = 1) {
         const toggleChildren = item.toggleChildren || [];
         return {
             type: "group",
-            path: item.path,
+            path: item.path ? resolvePage(pages, item.path, base).path : item.path,
             title: item.title,
             icon: item.icon,
             sidebarDepth: item.sidebarDepth,
@@ -469,6 +469,77 @@ export function getAlternateVersion(page, activeVersion, targetVersion, pages, l
     if (updatedPage) {
         return updatedPage.relativePath;
     }
+
+    return getMovedPathForVersion(page, activeVersion, targetVersion, pages);
+}
+
+/**
+ * Returns the previousPath frontmatter as a list, since a merged page lists every page it absorbed.
+ */
+function previousPathsOf(frontmatter) {
+    const value = frontmatter && frontmatter.previousPath;
+    if (!value) {
+        return [];
+    }
+
+    return Array.isArray(value) ? value : [value];
+}
+
+/**
+ * Finds the same content in another version when a page moved, using the previousPath frontmatter.
+ * The previousPath may include an anchor when the page was split from a section of another page.
+ */
+function getMovedPathForVersion(page, activeVersion, targetVersion, pages) {
+    const versionIndex = page.relativePath.indexOf(activeVersion + "/");
+    if (versionIndex === -1) {
+        return;
+    }
+
+    const targetBase = page.relativePath.substring(0, versionIndex) + targetVersion + "/";
+    const localPath = page.relativePath.substring(versionIndex + activeVersion.length + 1);
+
+    // This page moved, look for its previous location in the target version
+    for (const previousPath of previousPathsOf(page.frontmatter)) {
+        const previousLocation = targetBase + previousPath;
+        const previousPage = getPageWithRelativePath(pages, previousLocation);
+        if (previousPage) {
+            const anchorHash = getAnchorHash(previousLocation);
+            return previousPage.relativePath + (anchorHash ? "#" + anchorHash : "");
+        }
+    }
+
+    // A page in the target version moved from this location
+    const movedPage = getMovedPageInVersion(pages, targetBase, localPath);
+    if (movedPage) {
+        return movedPage.relativePath;
+    }
+}
+
+/**
+ * Finds the page in a version that moved from the given path, using the previousPath frontmatter.
+ * @param {string} versionBase Version path, e.g. `/5.x/` or `5.x/`
+ * @param {string} localPath Page path inside the version, e.g. `/element/form/widget-text.html` or `element/form/widget-text.md`
+ */
+export function getMovedPageInVersion(pages, versionBase, localPath) {
+    const previousPath = localPath
+        .replace(/^\//, "")
+        .replace(/\.html$/, "")
+        .replace(/\.md$/, "") + ".md";
+
+    const relativeBase = versionBase.replace(/^\//, "");
+
+    for (let i = 0; i < pages.length; i++) {
+        const sitePage = pages[i];
+
+        if (
+            previousPathsOf(sitePage.frontmatter).includes(previousPath) &&
+            sitePage.relativePath.indexOf(relativeBase) === 0
+        ) {
+            return sitePage;
+        }
+    }
+
+    return null;
 }
 
 export function getPageWithRelativePath(pages, relativePath) {
