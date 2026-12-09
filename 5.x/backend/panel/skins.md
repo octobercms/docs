@@ -7,7 +7,7 @@ subtitle: Change the look and structure of the backend navigation by selecting o
 A skin controls the navigation chrome of the backend panel: the main menu, the side navigation and their styles. Backend controllers still select the page layouts, while the skin supplies the navigation those layouts display.
 
 ```php
-'skin' => Backend\Skins\Sidebar::class,
+'skin' => 'sidebar',
 ```
 
 October CMS includes three skins.
@@ -20,22 +20,28 @@ Skin | Description
 
 ## Selecting a Skin
 
-Set the active skin with the `skin` value in the **config/backend.php** file, as shown above. The value is the class name of the skin to use. The Standard skin is used when no value is specified.
+Administrators select the skin on the **Skin** tab of the **Branding & Appearance** settings page, which lists every registered skin. The `skin` value in the **config/backend.php** file sets the default skin, used until a skin is selected in the settings, as shown above. The value is the code of a registered skin, and a skin class name is also accepted. The Standard skin is used when no value is specified.
+
+To always use the skin from the configuration file, set the `force_skin` value to `true`. The Skin tab then displays that skin without the option to change it, and the skin selected in the settings returns when the value is set back to `false`. This locks the skin for a site, and also restores the backend panel when a selected skin fails to load. The default configuration file reads this value from the `BACKEND_FORCE_SKIN` environment variable.
+
+```php
+'force_skin' => true,
+```
 
 ::: tip
-The **Menu Style** branding setting (inline, text, tiles, icons, collapsed) applies to the Standard skin. The previous **Left Side** menu style has been replaced by the Sidebar skin.
+The **Menu Style** setting (inline, text, tiles, icons, collapsed) is displayed on the Skin tab when the Standard skin is selected. The previous **Left Side** menu style has been replaced by the Sidebar skin, and sites that used it switch to the Sidebar skin automatically.
 :::
 
 ## Creating a Custom Skin
 
-A skin is a class that extends `Backend\Classes\Skin` and implements the `skinDetails` method. The class can live in a plugin, for example in the **plugins/acme/theme/skins** directory.
+A skin is a class that extends `Backend\Classes\SkinBase` and implements the `skinDetails` method. The class can live in a plugin, for example in the **plugins/acme/theme/skins** directory.
 
 ```php
 namespace Acme\Theme\Skins;
 
-use Backend\Classes\Skin;
+use Backend\Classes\SkinBase;
 
-class Midnight extends Skin
+class Midnight extends SkinBase
 {
     public function skinDetails(): array
     {
@@ -49,6 +55,8 @@ class Midnight extends Skin
 }
 ```
 
+The icon is displayed when selecting the skin in the settings. Set the `preview` value to an image path, relative to the skin directory, to display an image instead.
+
 The skin files go in a directory next to the class, named after the class in lowercase. The skin above uses the **plugins/acme/theme/skins/midnight** directory.
 
 ::: dir
@@ -57,18 +65,30 @@ The skin files go in a directory next to the class, named after the class in low
 |   |   ├── layouts
 |   |   |   ├── _mainmenu.php
 |   |   |   └── _sidenav.php
-|   |   └── assets
-|   |       ├── css
-|   |       |   └── skin.css
-|   |       └── js
-|   |           └── main.js
+|   |   ├── assets
+|   |   |   ├── css
+|   |   |   |   └── skin.css
+|   |   |   └── js
+|   |   |       └── main.js
+|   |   └── fields.yaml
 |   └── Midnight.php  _← Skin Class_
 :::
 
-Then activate the skin in the **config/backend.php** file.
+Then register the skin by overriding the `registerSkins` method in the [plugin registration file](../plugins/extending.md#registration-methods). The method returns an array of skin class names, each paired with a unique code.
 
 ```php
-'skin' => Acme\Theme\Skins\Midnight::class,
+public function registerSkins()
+{
+    return [
+        \Acme\Theme\Skins\Midnight::class => 'midnight',
+    ];
+}
+```
+
+The skin can then be selected in the Branding & Appearance settings, or set as the default skin using its code in the **config/backend.php** file.
+
+```php
+'skin' => 'midnight',
 ```
 
 ### Providing Navigation Partials
@@ -89,17 +109,43 @@ Partial | Description
 **_mainmenu_responsive.php** | the main menu displayed on small screens.
 **_sidenav-responsive.php** | the side navigation displayed on small screens.
 
-The navigation items are available from the `BackendMenu` facade. For example, the `listMainMenuItemsWithSubitems` method returns every main menu item along with its side menu items.
+The navigation items are available from the `BackendMenu` facade. The `listMainMenuItemsWithSubitems` method returns every main menu item along with its side menu items, prepared for display on the current page.
 
 ```php
 <?php foreach (BackendMenu::listMainMenuItemsWithSubitems() as $itemInfo): ?>
-    <a href="<?= $itemInfo->mainMenuItem->url ?>">
+    <a href="<?= $itemInfo->mainMenuItem->url ?>" class="<?= $itemInfo->isActive ? 'active' : '' ?>">
         <?= e(__($itemInfo->mainMenuItem->label)) ?>
     </a>
+    <?php foreach ($itemInfo->subMenuLinks as $sideItem): ?>
+        <a href="<?= $sideItem->url ?>" <?= $sideItem->linkAttributes() ?>>
+            <?= e(__($sideItem->label)) ?>
+        </a>
+    <?php endforeach ?>
 <?php endforeach ?>
 ```
 
-Layouts are found using the paths returned by the `getLayoutPaths` method, and the first matching file is used. By default this is the **layouts** directory of the skin, followed by the **modules/backend/layouts** directory. The second directory contains the page layouts and shared partials such as `_head.php` and `_footer.php`.
+Each item provides the following properties.
+
+Property | Description
+------------- | -------------
+**mainMenuItem** | the main menu item, with its `label`, `url`, `icon` and `iconSvg` values.
+**isActive** | the item is the current section.
+**isDashboard** | the item is the dashboard, which displays the icon from the branding settings.
+**subMenuItems** | every side menu item of the section, including hidden items.
+**visibleSubMenuItems** | the side menu items to display, including section titles and rulers.
+**subMenuLinks** | the side menu items to display, without section titles and rulers.
+**subMenuHasDropdown** | the side menu items are displayed in a dropdown menu.
+**hasScriptedSubMenu** | every side menu link is a script action without an address, which only works on the section's own page.
+
+A skin that lists side menu items on every page should check the `hasScriptedSubMenu` property and link to the section instead, since those links do nothing on other pages. Use the `BackendMenu::isSideMenuItemActive` method to find the current side menu item. Some sections, such as the Settings pages, supply their own side navigation, and the `BackendMenu::getContextSidenavPartial` method returns its partial name for the current page, or `null` when the side menu items should be displayed.
+
+```php
+<?php if ($partial = BackendMenu::getContextSidenavPartial()): ?>
+    <?= $this->makePartial($partial) ?>
+<?php endif ?>
+```
+
+Layouts are found using the paths returned by the `getLayoutPaths` method, and the first matching file is used. By default this is the **layouts** directory of the skin, then the **layouts** directories of the skins it [extends](#extending-an-included-skin), followed by the **modules/backend/layouts** directory. The last directory contains the page layouts and shared partials such as `_head.php` and `_footer.php`.
 
 ### Providing Skin Assets
 
@@ -107,29 +153,46 @@ The backend loads the following files from the active skin.
 
 File | Description
 ------------- | -------------
-**assets/css/skin.css** | the stylesheet for the skin navigation.
-**assets/js/main.js** | the backend script entry point, loaded as a module.
+**assets/css/skin.css** | the stylesheet for the skin navigation, loaded after the backend styles.
+**assets/js/main.js** | the script for the skin, loaded as a module after the backend scripts.
 **assets/images/favicon.png** | the favicon, along with **favicon-dark.png** for dark mode.
 
-When a skin does not provide a file, the file is loaded from the **modules/backend** directory instead. Since the **main.js** file replaces the backend script entry point, a skin that provides one should import the core entry point before its own code.
+The stylesheet and script are optional. The script runs once the backend scripts are loaded, so it only contains the behavior of the skin.
 
 ```js
-import '/modules/backend/assets/js/main.js';
-
 oc.pageReady().then(() => {
     // Skin behavior
 });
 ```
 
-Use the `Backend::skinAsset` method to reference other files from the skin in a partial.
+When neither the skin nor the skins it extends provide a favicon, the file is loaded from the **modules/backend** directory instead. Use the `Backend::skinAsset` method to reference other files from the skin in a partial, which follows the same lookup.
 
 ```php
 <img src="<?= Backend::skinAsset('assets/images/logo.svg') ?>" />
 ```
 
+### Adding Skin Settings
+
+A skin can add its own settings to the Skin tab of the Branding & Appearance settings, displayed when the skin is selected. Define the [form fields](../../handbook/form-fields.md) in a **fields.yaml** file in the skin directory, or set the `skinFields` property to use a different file.
+
+```yaml
+fields:
+    compact_menu:
+        label: Compact Menu
+        type: switch
+```
+
+The values are saved with the branding settings, and can be read in the skin partials using the `BrandSetting` model. Skins that define a field with the same name share its value.
+
+```php
+<?php if (Backend\Models\BrandSetting::get('compact_menu')): ?>
+    <!-- Compact menu markup -->
+<?php endif ?>
+```
+
 ## Extending an Included Skin
 
-A skin can extend an included skin to reuse its partials and styles, and override only what is different. Add the parent skin directory to the layout paths, since the default paths only include the current skin.
+A skin can extend an included skin, or another registered skin, to reuse its partials, styles and scripts and override only what is different. Extend the class of that skin instead of `SkinBase`.
 
 ```php
 namespace Acme\Theme\Skins;
@@ -140,28 +203,28 @@ class Compact extends Standard
 {
     public function skinDetails(): array
     {
-        return ['name' => 'Compact'];
-    }
-
-    public function getLayoutPaths()
-    {
         return [
-            $this->skinPath . '/layouts',
-            base_path('modules/backend/skins/standard/layouts'),
-            $this->defaultSkinPath . '/layouts',
+            'name' => 'Compact',
+            'description' => 'The standard layout with smaller menu items.',
+            'icon' => 'ph ph-rows',
         ];
     }
 }
 ```
 
-The stylesheet can import the parent styles before applying its own.
+Partials and other files are found in the skin directory first, then in the directory of the extended skin. The stylesheet and script of the extended skin are loaded before those of the skin, so the **skin.css** file of the skin above only needs the rules that are different.
 
 ```css
-@import '/modules/backend/skins/standard/assets/css/skin.css';
-
-.layout-mainmenu .navbar {
-    height: 50px;
+:root {
+    --oc-mainmenu-item-height: 2.25rem;
+    --oc-mainmenu-icon-size: 1.5rem;
 }
+```
+
+The settings of the extended skin are not displayed for the new skin. To display them, set the `skinFields` property to the fields file of the extended skin, and the values are then shared by both skins.
+
+```php
+public $skinFields = '~/modules/backend/skins/standard/fields.yaml';
 ```
 
 #### See Also
