@@ -21,6 +21,8 @@ Property | Description
 **placeholder** | text to display in the field when it is empty.
 **default** | specifies a default string value, optional.
 **comment** | places a descriptive comment below the field.
+**prefix** / **suffix** | text to display inside the input around the value, see [field adornments](../form-fields.md#field-adornments).
+**prefixIcon** / **suffixIcon** | an icon to display inside the input around the value, see [field adornments](../form-fields.md#field-adornments).
 
 You may use the `default` property to set a default value.
 

@@ -44,6 +44,8 @@ status:
     # ...
 ```
 
+A dropdown scope can be displayed as a row of tabs above the other scopes with the [primary filter property](../filter-scopes.md#filter-properties).
+
 ## PHP Interface
 
 You may define a custom `modelScope` in the model using the following example.

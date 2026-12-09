@@ -22,6 +22,22 @@ Property | Description
 **default** | specifies a default value for the filter.
 **conditions** | for each condition, set to `true` or `false` to make it available, or as a string, can be custom SQL statement for selected conditions. Default: `true`.
 **modelScope** | applies a [model query scope](../../backend/data/model-queries.md) method to the filter query, can be a model method name or a static PHP class method (`Class::method`). The first argument will contain the model that the widget will be attaching its value to, i.e. the parent model.
+**prefix** | text to display inside the inputs before the value, such as a currency symbol.
+**suffix** | text to display inside the inputs after the value, such as a unit.
+**prefixIcon** | icon CSS class to display inside the inputs before the value.
+**suffixIcon** | icon CSS class to display inside the inputs after the value.
+**format** | displays the numbers with thousands separators, as `true` or an array of `decimals`, `grouping` and `locale` options, in the same way as the [number field](../form-fields/number.md#formatting-numbers).
+
+The `prefix` and `suffix` text is also displayed around the value in the filter chip, in the same way as [field adornments](../form-fields.md#field-adornments), and the chip displays the value using the `format` when it is set.
+
+```yaml
+price:
+    label: Price
+    type: number
+    prefix: $
+    format:
+        decimals: 2
+```
 
 The following `conditions` are available for filtering.
 

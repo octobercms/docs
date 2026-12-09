@@ -26,3 +26,5 @@ Property | Description
 **showToolbar** | shows a toolbar above the editor with buttons for undo, redo, find, replace, format code, word wrap and fullscreen. Default: `false`.
 **wordWrap** | breaks long lines on to a new line. Set to `true`, `fluid`, `40` or `80` to wrap at the respective column, or `false` to disable. Default: `fluid`.
 **fontSize** | the text font size. Default: 12.
+**theme** | the color theme: `vs`, `vs-dark`, `hc-black` or `hc-light`. Default: the color scheme from the administrator's preferences.
+**useEmmet** | expands Emmet abbreviations in markup and stylesheets. Default: `true`.

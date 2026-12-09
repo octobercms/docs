@@ -64,6 +64,8 @@ The following partial adds a **New Category** button that opens the Create page 
 </div>
 ```
 
+The buttons may also be defined in YAML in place of a partial, including dropdown menus and buttons that act on the checked records. See [Toolbar Button Definitions](../../handbook/controller-config/list.md#toolbar-button-definitions) for details.
+
 See [Adding a Toolbar](../../handbook/controller-config/list.md#adding-a-toolbar) for the toolbar and search options.
 
 ## Defining List Columns

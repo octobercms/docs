@@ -34,6 +34,26 @@ The following filter scopes are available:
 
 </div>
 
+## Filter Properties
+
+The following properties are supported at the top level of the filter configuration, alongside the `scopes` definitions.
+
+Property | Description
+------------- | -------------
+**scopes** | the filter scope definitions, keyed by the scope name.
+**primary** | the name of a `dropdown` scope to display as a row of tabs above the other scopes, see [primary filter](../backend/lists/filters.md#primary-filter).
+**savedFilters** | set to `false` to remove the saved filters options from the filter menu, see [saved filters](../backend/lists/filters.md#saved-filters). Default: `true`.
+
+```yaml
+primary: status
+savedFilters: false
+
+scopes:
+    status:
+        type: dropdown
+        # ...
+```
+
 ## Scope Properties
 
 For each scope you can specify these properties (where applicable).

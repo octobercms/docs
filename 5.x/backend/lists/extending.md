@@ -24,7 +24,7 @@ class Categories extends \Backend\Classes\Controller
 
 ## Extending Column Definitions
 
-You may extend the columns of another controller from outside by listening to the `backend.list.extendColumns` [global event](../services/events.md). The event function takes a `$list` argument, the `Backend\Widgets\Lists` object, where you can use the `getController` and `getModel` methods to check the execution context.
+You may extend the columns of another controller from outside by listening to the `backend.list.extendColumns` [global event](../services/events.md). The event function takes a `$list` argument, the list widget object, where you can use the `getController` and `getModel` methods to check the execution context. The widget is a `Backend\Widgets\Lists` object, or a `Backend\Widgets\ListStructure` object when the list is [reorderable](./sorting.md), and both extend the `Larajax\Ui\Widgets\Lists` class.
 
 Since this event can affect every list, always check that the controller and model are of the correct type. Here is an example using the `addColumns` method to add a new column to the event log list, and modify an existing column.
 

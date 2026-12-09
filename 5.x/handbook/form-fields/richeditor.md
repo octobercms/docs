@@ -5,7 +5,7 @@ shortname: Rich Editor / WYSIWYG
 ---
 # Rich Editor / WYSIWYG Field
 
-`richeditor` - renders a visual editor for rich formatted text, also known as a WYSIWYG editor.
+`richeditor` - renders a visual editor for rich formatted text, also known as a WYSIWYG editor, built on [Tiptap](https://tiptap.dev). The content is saved as HTML.
 
 ```yaml
 html_content:
@@ -25,7 +25,7 @@ Property | Description
 **size** | specifies a field size for fields that use it, for example, the textarea field. Options: `tiny`, `small`, `large`, `huge`, `giant`.
 **showMargins** | set to `true` to include resizable document margins. Default: `false`.
 **useLineBreaks** | uses line breaks instead of paragraph wrappers for each new line. Default `false`.
-**editorOptions** | custom editor options used by the editor control as an array (advanced).
+**editorOptions** | custom editor options as an array, see [advanced editor options](#advanced-editor-options).
 
 You may specify how large the field size should be with the `size` property.
 
@@ -93,7 +93,7 @@ The available toolbar buttons are:
 </div>
 
 ::: tip
-The `|` character will insert a vertical separator line in the toolbar.
+When the buttons are supplied as a list, such as a YAML array or the buttons of a toolbar definition, a `|` entry inserts a vertical separator line in the toolbar.
 :::
 
 ## Toolbar Definitions
@@ -166,7 +166,7 @@ Custom buttons registered with a `toolbar` placement (see below) are added to th
 
 ## Registering a Custom Button
 
-Custom toolbar buttons are registered in JavaScript using the `oc.richEditor.registerButton` function. The API is available on every backend page, even when no rich editor is present, and the definition is editor-agnostic, it is not coupled to the underlying editor engine.
+Custom toolbar buttons are registered in JavaScript using the `oc.richEditor.registerButton` function. The API is available on every backend page, even when no rich editor is present.
 
 ```js
 oc.richEditor.registerButton('insertCustomThing', {
@@ -201,13 +201,13 @@ Property | Description
 **icon** | an icon class name, for example `icon-star`, or custom markup as `{ html: '<svg>...</svg>' }`.
 **toolbar** | where to place the button: `start`, `end`, `{ before: 'name' }` or `{ after: 'name' }`. Omit to register the command without placing it.
 **separator** | inserts a separator line next to the button: `before`, `after` or `both`.
-**undo** | records an undo step after the button action. Default: `true`.
+**undo** | records an undo step after the button action. Default: `false`.
 **focus** | focuses the editor before the button action. Default: `true`.
 **onClick** | function called when the button is clicked, receives the editor instance.
 
 ### The Editor Instance
 
-The `onClick` function receives an editor object with the following methods, which remain stable across editor engine versions.
+The `onClick` function receives an editor object with the following methods. Use these methods to change the content, since the editor keeps the document as a structured model.
 
 Method | Description
 ------------- | -------------
@@ -218,8 +218,12 @@ Method | Description
 **saveSelection()** / **restoreSelection()** | preserves the selection around popups or dialogs.
 **focus()** | focuses the editing surface.
 **saveUndoStep()** | records an undo checkpoint.
-**engine** | the active engine name, for advanced use.
-**native** | the raw engine instance, engine-specific and subject to change.
+**engine** | the editor engine name, `tiptap`.
+**native** | the [Tiptap editor](https://tiptap.dev/docs/editor/api/editor) instance, for advanced use.
+
+::: tip
+Buttons registered with the previous `oc.richEditorRegisterButton` function continue to work when their callback inserts content with `this.html.insert`. Other methods of the previous editor are no longer available, so these buttons should be updated to use `oc.richEditor.registerButton` and the editor object methods.
+:::
 
 ### Trigger a Modal from a Custom Button
 
@@ -243,67 +247,53 @@ Event::listen('backend.ajax.beforeRunHandler', function ($controller, $handler) 
 
 ## Advanced Editor Options
 
-Use the `editorOptions` property to customize the editor options. This is an advanced property, since all options defined here are proxied directly to the editor control.
+Use the `editorOptions` property to customize the editor. The following example inserts new images on the left and turns off image resizing.
 
 ```yaml
 html_content:
     type: richeditor
     editorOptions:
-        imageDefaultWidth: 0
+        imageDefaultAlign: left
+        imageResize: false
 ```
 
-The options are proxied to the underlying Froala editor. The most commonly used options are listed below, grouped by area.
-
-### Image Options
+Several options are set for every rich editor from the **Settings → Editor Settings** area, including the paragraph formats, the style classes and the allowed HTML. Options defined on the field take priority over these settings. Options that are not listed below are ignored.
 
 Option | Description
------- | -----------
-**imageUpload** | Enables image uploads. Set to `false` to block users from inserting images via the upload button or by dropping image files into the editor. Default: `true`.
-**imagePaste** | Allows pasting images from the clipboard. Set to `false` to strip pasted images. Default: `true`.
-**imagePasteProcess** | When `true`, pasted images are re-uploaded through the configured upload handler instead of being kept as inline data. Default: `false`.
-**imageMove** | Allows existing images inside the editor to be dragged to a new position. Set to `false` to lock images in place. Default: `true`.
-**imageResize** | Allows images to be resized by dragging their corners. Set to `false` to disable resizing. Default: `true`.
-**imageResizeWithPercent** | When `true`, image sizes are stored as percentages rather than fixed pixel widths. Default: `false`.
-**imageRoundPercent** | When `true`, percentage-based image sizes are rounded to whole numbers. Default: `false`.
-**imageDefaultWidth** | Sets the default width of an image when it is inserted. Setting it to `0` will not set any width. Default: `300`.
-**imageDefaultAlign** | Sets the default image alignment when inserted. Possible values are `left`, `center` and `right`. Default: `center`.
-**imageDefaultDisplay** | Sets the default display for an inserted image. Possible values are `inline` and `block`. Default: `block`.
-**imageDefaultMargin** | Default margin in pixels applied to inserted images. Default: `5`.
-**imageMinWidth** | Minimum width (in pixels) when resizing an image. Default: `16`.
-**imageMaxSize** | Maximum allowed upload size in bytes. Default: `10485760` (10MB).
-**imageAllowedTypes** | Array of allowed image file extensions for uploads. Default: `['jpeg', 'jpg', 'png', 'gif', 'webp']`.
-**imageMultipleStyles** | When `false`, only one style class can be applied to an image at a time. Default: `true`.
-**imageTextNear** | Allows text to wrap next to an inserted image. Default: `true`.
-**imageOutputSize** | When `true`, image width and height attributes are written into the output HTML. Default: `false`.
-**imageSplitHTML** | When `true`, the editor will split paragraphs to place block images. Default: `false`.
-**imageAddNewLine** | When `true`, a new line is automatically added after an inserted image. Default: `false`.
-**imageStyles** | Object mapping CSS class names to style labels available in the image edit popup. Default includes `fr-rounded`, `fr-bordered`, `fr-shadow`.
+------------- | -------------
+**paragraphFormat** | the paragraph formats, as keys (`N`, `H1` to `H6`, `PRE`) mapped to labels. Default: from Editor Settings.
+**paragraphStyles** | paragraph CSS classes mapped to labels. Default: from Editor Settings.
+**inlineStyles** | text CSS classes mapped to labels. Default: from Editor Settings.
+**linkStyles** | link CSS classes mapped to labels. Default: from Editor Settings.
+**imageStyles** | image CSS classes mapped to labels. Default: from Editor Settings.
+**tableStyles** | table CSS classes mapped to labels. Default: from Editor Settings.
+**tableCellStyles** | table cell CSS classes mapped to labels. Default: from Editor Settings.
+**imageDefaultAlign** | where new images are placed: `left`, `center` or `right`. Default: `center`.
+**imageResize** | allows images to be resized by dragging their handles. Default: `true`.
+**imageAlignClasses** | the CSS classes for each image alignment, keyed by `left`, `center` and `right`.
+**fontFamily** | CSS font stacks mapped to labels, offered by the `fontFamily` button.
+**fontSize** | the sizes in pixels offered by the `fontSize` button.
+**colors** | the hex colors offered by the `color` button.
+**emoticons** | the emoji offered by the `emoticons` button.
+**linkProtocols** | extra URL schemes allowed in links, in addition to the web, mail and phone schemes. Default: `['october']`, used by page links.
+**allowTags** | tags kept as written in HTML that the editor has no tools for, such as `div` or `svg`, as an array or comma separated string. Default: from Editor Settings.
+**allowAttrs** | attributes kept on any element, where a name ending in `*` matches a prefix, such as `data-*`. Default: from Editor Settings, or every attribute when that setting is empty.
+**allowEmptyTags** | tags or `.class` names kept when they are empty, such as icon elements. Default: from Editor Settings.
+**noWrapTags** | tags whose content is kept without a paragraph around it. Default: from Editor Settings.
+**removeTags** | tags removed along with their contents before the content loads. Default: from Editor Settings.
 
-### File Upload Options
+::: tip
+Setting `linkProtocols` on a field replaces the default, so include `october` in the list to keep page links working.
+:::
 
-Option | Description
------- | -----------
-**fileUpload** | Enables file uploads. Set to `false` to disable. Default: `true`.
-**fileMaxSize** | Maximum allowed file upload size in bytes. Default: `10485760` (10MB).
-**fileAllowedTypes** | Array of allowed MIME subtypes for uploads, or `['*']` for any. Default: `['*']`.
+## Media and Uploads
 
-### Drag and Drop
+The image, video, audio and file buttons insert files from the media library, and files uploaded from the editor are stored in the media library. These features are available to administrators with access to the media library.
 
-Option | Description
------- | -----------
-**dragInline** | When `true`, dragged content is dropped at the cursor position inline. When `false`, drag-and-drop inside the editor is disabled. Default: `true`.
+## Upgrading from Froala
 
-### Where to find the full list
+Previous versions used the Froala editor, which has been replaced. Content saved by the previous editor opens as before, with the following differences.
 
-The `editorOptions` values are passed through to the underlying Froala v2 editor. Every available option, along with its default, is declared at the top of each plugin file under `vendor_drm/froala/js/plugins/` in the October CMS source, for example `image.js` for image options and `file.js` for file upload options.
-
-### Example: block all image insertion
-
-```yaml
-html_content:
-    type: richeditor
-    editorOptions:
-        imageUpload: false
-        imagePaste: false
-        imageMove: false
-```
+- Image alignment and file link classes are saved with an `oc-` prefix, such as `oc-fil`, `oc-dib` and `oc-file`, in place of `fr-fil`, `fr-dib` and `fr-file`. The previous classes are converted when the content is opened in the editor, so themes that style the `fr-` classes should also style the `oc-` versions.
+- The editing area uses the `rich-editor-content` CSS class in place of `fr-view`, and the custom styles from **Editor Settings** apply to it.
+- Froala options in `editorOptions` are ignored, see the [supported options](#advanced-editor-options) above.

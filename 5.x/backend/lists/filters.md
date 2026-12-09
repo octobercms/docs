@@ -136,6 +136,51 @@ roles:
     dependsOn: disable_roles
 ```
 
+## Primary Filter
+
+The `primary` property displays a dropdown scope as a row of tabs above the other scopes, with a tab for each option, so the most common way to narrow the list is a single click away. Set the property to the name of a `dropdown` scope in the filter configuration.
+
+```yaml
+# scopes.yaml
+primary: status
+
+scopes:
+    status:
+        label: Status
+        type: dropdown
+        emptyOption: All Statuses
+        options:
+            pending: Pending
+            active: Active
+            closed: Closed
+
+    category:
+        label: Category
+        modelClass: Acme\Blog\Models\Category
+        conditions: category_id in (:value)
+        nameFrom: name
+```
+
+The first tab applies no filter and uses the `emptyOption` label of the scope, or **All** when it has none, followed by a tab for each option in the order they are defined. The scope keeps its options, default value and conditions, and its value is remembered and saved like any other scope. When the tabs do not fit the width of the row, the row can be dragged to scroll.
+
+## Saved Filters
+
+The filter menu, found at the start of the filter bar, saves the current value of every scope under a name so it can be applied again later. The **Save Filters** option stores the current values as a new set, or updates an existing set selected from the list. Saving with a name that is already in use replaces that set.
+
+The **Saved Filters** submenu lists the sets in name order, with a check mark next to the set that matches the current filters. Selecting a set returns every scope to its saved value, and scopes that were added after the set was saved return to their default value. The **Manage** option deletes saved sets.
+
+Saved filters are stored with the preferences of each administrator, so every user keeps their own sets for each list. The list search term is not part of a saved set.
+
+To remove saved filters from the menu, set the `savedFilters` property to `false` in the filter configuration.
+
+```yaml
+# scopes.yaml
+savedFilters: false
+
+scopes:
+    # ...
+```
+
 #### See Also
 
 ::: also

@@ -33,6 +33,7 @@ The following form fields are available, grouped by purpose.
 [Text](./form-fields/text.md)
 [Textarea](./form-fields/textarea.md)
 [Email](./form-fields/email.md)
+[Phone](./form-fields/phone.md)
 [Password](./form-fields/password.md)
 [Sensitive](./form-fields/sensitive.md)
 [Code Editor](./form-fields/codeeditor.md)
@@ -129,6 +130,10 @@ Property | Description
 **spanClass** | used with the span `row` property to display the form as a Bootstrap grid, for example, `spanClass: col-4`.
 **size** | specifies a field size for fields that use it, for example, the textarea field. Options: `tiny`, `small`, `large`, `huge`, `giant`.
 **placeholder** | if the field supports a placeholder value.
+**prefix** | text to display inside the input before the value, see [field adornments](#field-adornments).
+**suffix** | text to display inside the input after the value, see [field adornments](#field-adornments).
+**prefixIcon** | icon CSS class to display inside the input before the value, see [field adornments](#field-adornments).
+**suffixIcon** | icon CSS class to display inside the input after the value, see [field adornments](#field-adornments).
 **comment** | places a descriptive comment below the field.
 **commentAbove** | places a comment above the field.
 **commentHtml** | allow HTML markup inside the comment. Options: `true`, `false`.
@@ -234,6 +239,25 @@ status:
         placement: bottom
         icon: icon-question-circle
 ```
+
+### Field Adornments
+
+The `prefix` and `suffix` properties display short text inside the input, before and after the value, such as a currency symbol or a unit. The `prefixIcon` and `suffixIcon` properties display an icon in the same way. Adornments are supported by the `text`, `number`, `email` and `password` field types.
+
+```yaml
+shipping_fee:
+    label: Shipping Fee
+    type: number
+    prefix: $
+    suffix: AUD
+
+contact_email:
+    label: Email
+    type: email
+    prefixIcon: ph ph-envelope-simple
+```
+
+Adornments are only displayed, the value is saved as entered, so the shipping fee above is saved as `12.50`, not `$12.50 AUD`. In preview mode, they are displayed around the value. The text can refer to a [localization string](../backend/localization/backend.md), and a text and an icon may be used together, where the icon is placed on the outside.
 
 ### Custom Field Types
 

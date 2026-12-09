@@ -309,6 +309,7 @@
         - form-fields/pagefinder
         - form-fields/partial
         - form-fields/password
+        - form-fields/phone
         - form-fields/radio
         - form-fields/recordfinder
         - form-fields/relation

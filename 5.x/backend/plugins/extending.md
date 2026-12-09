@@ -37,6 +37,7 @@ Method | Description
 **registerRichEditorToolbars()** | registers any [rich editor toolbar definitions](../../handbook/form-fields/richeditor.md#registering-a-toolbar-definition) supplied by this plugin.
 **registerDashboards()** | registers any [dashboards](../dashboards/dash-controller.md), [report widgets](../dashboards/report-widgets.md) and [data sources](../dashboards/data-sources.md) supplied by this plugin.
 **registerSpotlight()** | registers any [Spotlight commands and record sources](../panel/spotlight.md) supplied by this plugin.
+**registerSkins()** | registers any [backend skins](../panel/skins.md) supplied by this plugin.
 **registerListColumnTypes()** | registers any [custom list column types](../lists/extending.md#custom-column-types) supplied by this plugin.
 **registerMailTemplates()** | registers any [mail view templates](../services/mail.md) supplied by this plugin.
 **registerMailLayouts()** | registers any [mail view layouts](../services/mail.md) supplied by this plugin.
@@ -228,7 +229,7 @@ You can also use the `backend.form.extendFieldsBefore` event to add fields.
 
 ### Adding Columns to a Backend List
 
-This example listens to the `backend.list.extendColumns` global event of the `Backend\Widget\Lists` class. It adds a column when the list shows users.
+This example listens to the `backend.list.extendColumns` global event of the `Backend\Widgets\Lists` and `Backend\Widgets\ListStructure` classes. It adds a column when the list shows users.
 
 ```php
 // Extend all backend list usage
