@@ -5,7 +5,7 @@ shortname: Record Finder
 ---
 # Record Finder Field
 
-`recordfinder` - renders a field with details of a related record. Expanding the field displays a popup list to search large amounts of records. Supported by singular relationships only.
+`recordfinder` - renders a field with details of the related records. Expanding the field displays a popup list to search large amounts of records. Supports singular and multiple relationships.
 
 ```yaml
 user:
@@ -39,6 +39,7 @@ Property | Description
 **modelClass** | class of the model to use for listing records when `useRelation` is `false`
 **popupSize** | change the size of the finder popup used, either: `giant`, `huge`, `large`, `small`, `tiny` or `adaptive`. Default: `huge`
 **inlineOptions** | displays the field with buttons alongside the selected record, disable this mode if horizontal space is limited. Default: `true`.
+**maxItems** | the number of records that can be selected, use 0 for no limit. Default: `1` for a singular relationship or a plain column, no limit for a multiple relationship or a jsonable column.
 
 You may limit the number of records per page using the `recordsPerPage` property.
 
@@ -68,6 +69,15 @@ user:
     descriptionFrom: email
 ```
 
+A multiple relationship, such as `belongsToMany`, lists each selected record with its own remove button, and the popup adds the checked records. Use the `maxItems` property to limit the selection.
+
+```yaml
+groups:
+    label: Groups
+    type: recordfinder
+    maxItems: 3
+```
+
 If a [model structure](../../backend/lists/sorting.md) is detected, then the list will display as a structure. This can be disabled or enabled explicitly with the **structure** property.
 
 ```yaml
@@ -89,7 +99,7 @@ products:
     list: $/october/test/models/product/columns.yaml
 ```
 
-When the `maxItems` is set to **1**, the relation is defined as a `belongsTo` relation. Otherwise, the relation is defined as `belongsToMany`.
+When the `maxItems` is set to **1**, the relation is defined as a `belongsTo` relation. Otherwise, the relation is defined as `belongsToMany` and the field selects multiple records. Set `displayMode` to `relation`, `taglist` or `controller` to use another control.
 
 ```yaml
 products:

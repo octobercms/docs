@@ -20,7 +20,7 @@ Property | Description
 ------------- | -------------
 **source** | the related blueprint UUID or handle name.
 **maxItems** | limits the number of entries that can be selected.
-**displayMode** | modifies how the field is displayed. Supported values: `relation`, `recordfinder`, `taglist`, `controller`. Default: `relation`.
+**displayMode** | modifies how the field is displayed. Supported values: `recordfinder`, `relation`, `taglist`, `controller`. Default: `recordfinder`.
 **conditions** | specifies a raw where query statement to apply to the model query.
 **modelScope** | applies a [model query scope](../../backend/data/model-queries.md) method to the **related form model**, can be a model method name or a static PHP class method (`Class::method`).
 **inverse** | when defined as an inverse relationship, the name of the related field in the source blueprint.
@@ -33,15 +33,15 @@ author:
     maxItems: 1
 ```
 
-To display a record finder instead of the typical control, use the `displayMode` property. This mode is only available when one item is selectable.
+The field displays as a [record finder](../form-fields/recordfinder.md) by default. To display a dropdown, or a checkbox list when multiple items are available, set the `displayMode` property to `relation`.
 
 ```yaml
 author:
     type: entries
-    displayMode: recordfinder
+    displayMode: relation
 ```
 
-When multiple items are available, the `displayMode` supports selecting items using a tag list.
+When multiple items are available, the `displayMode` also supports selecting items using a tag list.
 
 ```yaml
 author:
