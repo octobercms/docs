@@ -166,13 +166,15 @@ File | Description
 
 The stylesheets and scripts are optional. The sign-in pages have no navigation, so they load the **auth.css** and **auth.js** files instead of **skin.css** and **main.js**. The script runs once the backend scripts are loaded, so it only contains the behavior of the skin.
 
-The skin stylesheets load after the color palette selected in the Branding & Appearance settings, so a skin that sets the palette properties, such as `--bs-primary` and `--oc-mainnav-bg`, keeps its own colors. The included skins don't set them and follow the palette. Other colors are set on the root in the same way, for example `--oc-selection` for pressed buttons and selected items, and `--oc-table-active-bg` for selected list rows. The custom stylesheet from the **Styles** tab of the branding settings loads after the skin stylesheets.
-
 ```js
 oc.pageReady().then(() => {
     // Skin behavior
 });
 ```
+
+The skin stylesheets load after the color palette selected in the Branding & Appearance settings, so a skin that sets the palette properties, such as `--bs-primary` and `--oc-mainnav-bg`, keeps its own colors. The included skins don't set them and follow the palette. Other colors are set on the root in the same way, for example `--oc-selection` for pressed buttons and selected items, and `--oc-table-active-bg` for selected list rows. The custom stylesheet from the **Styles** tab of the branding settings loads after the skin stylesheets.
+
+To change the primary color, set `--bs-primary` and `--bs-primary-rgb` (the same color as red, green and blue values). The other shades of the primary color are mixed from it.
 
 When neither the skin nor the skins it extends provide a favicon, the file is loaded from the **modules/backend** directory instead. Use the `Backend::skinAsset` method to reference other files from the skin in a partial, which follows the same lookup.
 
