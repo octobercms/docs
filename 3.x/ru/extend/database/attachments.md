@@ -231,7 +231,7 @@ if ($post->featured_image) {
     $featuredImage = $post->featured_image->getUrl();
 }
 else {
-    $featuredImage = 'http://placehold.it/220x300';
+    $featuredImage = 'https://placehold.co/220x300';
 }
 ?>
 

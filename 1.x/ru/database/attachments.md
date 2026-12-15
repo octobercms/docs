@@ -142,7 +142,7 @@ In the examples below the model has a single Avatar attachment model and many Ph
         $featuredImage = $post->featured_image->getPath();
     }
     else {
-        $featuredImage = 'http://placehold.it/220x300';
+        $featuredImage = 'https://placehold.co/220x300';
     }
 
     <img src="<?= $featuredImage ?>" alt="Featured Image">
