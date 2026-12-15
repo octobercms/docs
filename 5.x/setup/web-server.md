@@ -223,13 +223,7 @@ The `cms.safe_mode` parameter is in the `config/cms.php` file, and its value loa
 CMS_SAFE_MODE=true
 ```
 
-If you plan to use safe mode in production, enable it during development too, so you can check that your theme works with the secure Twig environment. You may need to modify plugins to allow calling methods, using the `October\Contracts\Twig\CallsAnyMethod` and `October\Contracts\Twig\CallsMethods` interfaces.
-
-Alternatively, switch to a more relaxed Twig policy with the `cms.security_policy_v1` configuration value, which blocks unsafe methods instead.
-
-```ini
-CMS_SECURITY_POLICY_V1=true
-```
+If you plan to use safe mode in production, enable it during development too, so you can check that your theme works with the secure Twig environment. You may need to modify plugins to allow calling methods, using the `October\Contracts\Twig\CallsMethods` interface, which lists the allowed methods in a `getTwigMethodNames` method, or the `October\Contracts\Twig\CallsAnyMethod` interface, which allows every method.
 
 #### See Also
 
