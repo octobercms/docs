@@ -56,6 +56,7 @@ Key | Description | Default | Options
 `offset` | Offset the crop of the resized image | `[0,0]` | [left, top]
 `quality` | Quality of the resized image | `90` | `0-100`
 `sharpen` | Amount to sharpen the image | `0` | `0-100`
+`upscale` | Enlarge an image that is smaller than the dimensions, set to `false` to keep its original size | `true` | `true` or `false`
 
 ### Resize Modes
 
