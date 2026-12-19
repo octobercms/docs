@@ -16,6 +16,7 @@ Property | Description
 -------- | -------------
 **handle** | The handle of the [submission blueprint](../blueprint-types/submission.md).
 **wizard** | enables [multi-step forms](#multi-step-forms) where the submission is captured across several steps. Default: `false`
+**redirect** | a page name to redirect to after a successful submission, see [redirecting after submission](#redirecting-after-submission).
 
 ## Basic Usage
 
@@ -83,6 +84,36 @@ The `formGetFields` method returns the blueprint fields as an array, letting you
     <input type="{{ field.htmlType }}" name="{{ field.name }}" {% if field.required %}required{% endif %}>
 {% endfor %}
 ```
+
+## Redirecting After Submission
+
+Set the `redirect` property to a page name to send the visitor to another page after a successful submission, such as a thank you page.
+
+```ini
+[submission contactForm]
+handle = "Contact\Message"
+redirect = "contact-thanks"
+```
+
+The submitted record is carried over to the page that follows, where a submission component using the same blueprint sets the `formSubmitted` variable to **true** and the `formModel` variable to the saved record. This lets the thank you page refer to the submitted values.
+
+::: cmstemplate
+```ini
+url = "/contact/thanks"
+
+[submission contactForm]
+handle = "Contact\Message"
+```
+```twig
+{% if formSubmitted %}
+    <p>
+        Thank you {{ formModel.name }}, we will be in touch soon.
+    </p>
+{% endif %}
+```
+:::
+
+The record is only kept for the request that follows the submission, so it is not available when the page is opened directly or reloaded.
 
 ## Multi-Step Forms
 
@@ -194,13 +225,13 @@ The component includes several layers of spam protection for the public form end
 
 - **Honeypot**: submissions containing a value for the hidden `_oc_hp` field are blocked. Include this field in custom markup as shown above.
 - **Rate limiting**: submissions are limited to 6 per minute for each IP address.
-- **Moderation**: records are hidden from the frontend until approved in the admin panel.
+- **Moderation**: records are hidden from the frontend until approved in the admin panel, unless the blueprint [approves them automatically](../blueprint-types/submission.md#moderation-workflow).
 
 The rate limit can be changed by overriding the `formGetThrottleRate` method on the component class, returning the maximum submissions per minute, or `0` to disable the limit. For [multi-step forms](#multi-step-forms), only the creation of a new record is rate limited, so navigating between the steps of an in-progress submission is never throttled.
 
 ## Email Notifications
 
-Submissions can notify an admin user group by email as they arrive, configured with the `notifyGroup` property on the [submission blueprint](../blueprint-types/submission.md#email-notifications). The notification is sent after the record is saved and includes a link to moderate the record in the admin panel.
+Submissions can notify an admin user group or a list of email addresses as they arrive, configured with the `notifyGroup` and `notifyEmail` properties on the [submission blueprint](../blueprint-types/submission.md#email-notifications). The notification is sent after the record is saved and includes a link to moderate the record in the admin panel.
 
 ## Events
 

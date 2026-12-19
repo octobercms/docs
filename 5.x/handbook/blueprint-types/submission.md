@@ -56,8 +56,11 @@ Property | Description
 -------- | -------------
 **titleTemplate** | a Twig template used to build the record title (see below).
 **notifyGroup** | an admin user group code to notify by email when a submission is received (see below).
+**notifyEmail** | an email address, or a list of addresses, to notify when a submission is received (see below).
 **notifyTemplate** | the mail template used for the notification. Default: `tailor:submission`
 **notifyReplyTo** | field name used as the reply-to address for the notification. Default: `email`
+**autoApprove** | approves submissions as they arrive, instead of holding them for moderation (see below). Default: `false`
+**readOnly** | keeps the submitted values as they were received, so records cannot be created or edited in the admin panel (see below). Default: `false`
 **spamSweepDays** | lookback window in days used when marking a record as spam, where other pending submissions from the same IP address are also rejected. Use `0` to disable the sweep. Default: `30`
 **purgeRejectedDays** | number of days to keep rejected submissions before they are deleted forever. Use `0` to disable purging. Default: `30`
 
@@ -69,7 +72,21 @@ Every field defined on a submission blueprint accepts user input from the fronte
 
 Submissions arrive with a **Pending** status and are hidden from the frontend until they are approved. The admin panel provides **Approve** and **Reject** buttons for moderating records, where rejected submissions are soft deleted and can be restored at any time.
 
-The **Spam** button rejects the selected records and also rejects other pending submissions received from the same IP address within the `spamSweepDays` window. Submissions that have already been approved are never affected by the sweep.
+Set the `autoApprove` property to `true` to skip moderation and approve submissions as they arrive, for example, when comments should appear on the website straight away, or for a contact form where nothing needs approving. Approved submissions can still be rejected or marked as spam.
+
+```yaml
+submission:
+    autoApprove: true
+```
+
+Submissions can be edited in the admin panel by default, which is useful for fixing a typo in a comment. Set the `readOnly` property to `true` to keep the values exactly as the visitor submitted them, for example, on a contact form. Read only submissions cannot be created, edited or imported in the admin panel, and they can still be approved, rejected and marked as spam.
+
+```yaml
+submission:
+    readOnly: true
+```
+
+The **Spam** button rejects the selected records and also rejects other pending submissions received from the same IP address within the `spamSweepDays` window. Submissions that have already been approved are never affected by the sweep, unless they were approved automatically with the `autoApprove` property.
 
 Rejected submissions are deleted forever after the `purgeRejectedDays` retention period has passed. This clean up happens automatically when viewing the submissions list in the admin panel.
 
@@ -118,6 +135,15 @@ Use the `notifyGroup` property to send an email notification to an [admin user g
 ```yaml
 submission:
     notifyGroup: contact-team
+```
+
+To notify people without an admin account, use the `notifyEmail` property with an email address or a list of addresses. It can be used on its own or combined with `notifyGroup`, where an address found in both is only included once.
+
+```yaml
+submission:
+    notifyEmail:
+        - sales@example.com
+        - support@example.com
 ```
 
 Notifications are sent with the generic `tailor:submission` mail template, listing the submitted field values with a link to moderate the record in the admin panel. Use the `notifyTemplate` property to specify a custom [mail template](../../backend/services/mail.md), where every field is available as a Twig variable, along with the following variables.
