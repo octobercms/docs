@@ -3,7 +3,7 @@ subtitle: Twig Function
 ---
 # carbon()
 
-The `carbon()` function can be used to handle dates and times using Twig, prepared with a [Carbon object](https://carbon.nesbot.com/docs/) and all its available functions.
+The `carbon()` function can be used to handle dates and times using Twig, prepared with a [Carbon object](https://carbon.nesbot.com/guide/getting-started/introduction.html) and all its available functions.
 
 The supplied value will be automatically converted to the current timezone depending on the `cms.timezone` configuration setting, which can be set using a [site definition](../../cms/resources/multisite.md).
 
