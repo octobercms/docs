@@ -3,7 +3,7 @@ subtitle: Twig 函数
 ---
 # carbon()
 
-`carbon()` 函数可用于在 Twig 中处理日期和时间，它使用 [Carbon 对象](https://carbon.nesbot.com/docs/)及其所有可用方法。
+`carbon()` 函数可用于在 Twig 中处理日期和时间，它使用 [Carbon 对象](https://carbon.nesbot.com/guide/getting-started/introduction.html)及其所有可用方法。
 
 提供的值将根据 `cms.timezone` 配置设置自动转换为当前时区，该设置可以通过[站点定义](../../cms/resources/multisite.md)进行配置。
 
